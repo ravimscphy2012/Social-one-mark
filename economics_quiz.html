@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>அரசு உயர்நிலைப் பள்ளி, பாலவாடி - பொருளியல் வினாடி வினா</title>
+    <style>
+        :root {
+            --primary: #b45309;
+            --primary-light: #d97706;
+            --secondary: #1e40af;
+            --accent: #7c3aed;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 12px; }
+        
+        .school-header {
+            background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+            color: white;
+            text-align: center;
+            padding: 18px 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(120, 53, 15, 0.25);
+            margin-bottom: 18px;
+        }
+        .school-header h1 { margin: 0 0 6px 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+        .school-header p { margin: 0; font-size: 1.05rem; opacity: 0.95; font-weight: 500; }
+
+        .container { max-width: 1150px; margin: 0 auto; }
+
+        .setup-card {
+            background: var(--card);
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .setup-card h2 { color: var(--primary); margin-top: 0; }
+        .count-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .count-btn {
+            padding: 15px 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .count-btn:hover, .count-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+        }
+        .start-btn:hover { background: #15803d; }
+
+        .quiz-layout {
+            display: none;
+            grid-template-columns: 1fr 310px;
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 850px) {
+            .quiz-layout { grid-template-columns: 1fr; }
+        }
+
+        .question-panel {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .lesson-badge {
+            background: #fef3c7;
+            color: #78350f;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.92rem;
+        }
+        .score-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .q-text {
+            font-size: 1.22rem;
+            font-weight: 700;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            color: #0f172a;
+        }
+
+        .options-list { display: flex; flex-direction: column; gap: 11px; }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 1.06rem;
+            font-weight: 600;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: var(--text);
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: #fffbeb;
+            transform: translateX(4px);
+        }
+        .option-btn:disabled { cursor: default; }
+        .opt-prefix {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            margin-right: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7 !important;
+            border-color: var(--success) !important;
+            color: #14532d !important;
+        }
+        .option-btn.correct .opt-prefix { background: var(--success); color: white; }
+
+        .option-btn.wrong {
+            background: #fee2e2 !important;
+            border-color: var(--danger) !important;
+            color: #7f1d1d !important;
+        }
+        .option-btn.wrong .opt-prefix { background: var(--danger); color: white; }
+
+        .explanation-box {
+            display: none;
+            margin-top: 18px;
+            padding: 15px 18px;
+            background: #fffbeb;
+            border-left: 5px solid #f59e0b;
+            border-radius: 8px;
+            font-size: 1.02rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+        .explanation-box.success-msg {
+            background: #f0fdf4;
+            border-left-color: var(--success);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .btn-nav {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-nav:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-prev { background: #475569; }
+        .btn-next { background: var(--primary); }
+        .btn-shuffle { background: var(--accent); }
+        .btn-submit { background: #ea580c; }
+
+        .palette-panel {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .palette-panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .p-btn {
+            padding: 9px 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #f8fafc;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .p-btn.current { border: 2.5px solid var(--primary); background: #fef3c7; }
+        .p-btn.ans-correct { background: var(--success); color: white; border-color: var(--success); }
+        .p-btn.ans-wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .legend {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #475569;
+        }
+        .legend span { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+        .result-card {
+            display: none;
+            background: var(--card);
+            max-width: 650px;
+            margin: 25px auto;
+            padding: 30px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+        .final-score {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+    <header class="school-header">
+        <h1>அரசு உயர்நிலைப் பள்ளி, பாலவாடி</h1>
+        <p>பத்தாம் வகுப்பு சமூக அறிவியல் (பொருளியல்) - ஒரு மதிப்பெண் வினாக்கள்</p>
+    </header>
+
+    <div id="setup-screen" class="setup-card">
+        <h2>பயிற்சி வினாக்களின் எண்ணிக்கையைத் தேர்ந்தெடுக்கவும்</h2>
+        <p style="color:#475569;">மொத்தமுள்ள 33 பொருளியல் வினாக்களில் (பாடம் 1 முதல் 5 வரை) எத்தனை வினாக்கள் வேண்டும் என்பதைத் தேர்வு செய்யவும்:</p>
+        <div class="count-grid">
+            <button type="button" class="count-btn" onclick="selectCount(10, this)">10 வினாக்கள்</button>
+            <button type="button" class="count-btn active" onclick="selectCount(20, this)">20 வினாக்கள்</button>
+            <button type="button" class="count-btn" onclick="selectCount(33, this)">அனைத்தும் (33)</button>
+        </div>
+        <button type="button" class="start-btn" onclick="startQuiz()">தேர்வைத் தொடங்குக ▶</button>
+    </div>
+
+    <div id="quiz-screen" class="quiz-layout">
+        <div class="question-panel">
+            <div class="top-meta">
+                <span id="lesson-title" class="lesson-badge">பாடம்</span>
+                <span class="score-badge">மதிப்பெண்: <span id="live-score">0</span> / <span id="total-q">0</span></span>
+            </div>
+
+            <div id="question-text" class="q-text">வினா...</div>
+            <div id="options-container" class="options-list"></div>
+            <div id="explanation-box" class="explanation-box"></div>
+
+            <div class="nav-bar">
+                <button type="button" id="prev-btn" class="btn-nav btn-prev" onclick="changeQuestion(-1)">⬅ முந்தைய வினா</button>
+                <button type="button" class="btn-nav btn-shuffle" onclick="shuffleCurrentQuiz()">🔀 Shuffle (மாற்றி அமை)</button>
+                <button type="button" id="next-btn" class="btn-nav btn-next" onclick="changeQuestion(1)">அடுத்த வினா ➡</button>
+                <button type="button" class="btn-nav btn-submit" onclick="finishQuiz()">✔ தேர்வை முடி</button>
+            </div>
+        </div>
+
+        <div class="palette-panel">
+            <h3>வினா எண் பட்டியல் (Question Palette)</h3>
+            <div id="palette-grid" class="palette-grid"></div>
+            <div class="legend">
+                <span><i class="dot" style="background:var(--success)"></i> சரி</span>
+                <span><i class="dot" style="background:var(--danger)"></i> தவறு</span>
+                <span><i class="dot" style="background:#fef3c7; border:1.5px solid var(--primary)"></i> தற்போதைய வினா</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-card">
+        <h2>🎉 தேர்வு நிறைவடைந்தது! 🎉</h2>
+        <p style="font-size:1.1rem; color:#475569;">அரசு உயர்நிலைப் பள்ளி, பாலவாடி</p>
+        <div id="final-score-text" class="final-score">0 / 0</div>
+        <p id="result-feedback" style="font-size:1.2rem; font-weight:bold; margin-bottom:25px;"></p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn-nav btn-shuffle" onclick="restartSame()">🔄 மீண்டும் பயிற்சி செய்</button>
+            <button type="button" class="btn-nav btn-next" onclick="backToHome()">🏠 முகப்புக்குச் செல்</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const allQuestions = [
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "GNP யின் சமம்",
+        "options": [
+            "பணவீக்கத்திற்காக சரிசெய்யப்பட்ட NNP",
+            "பணவீக்கத்திற்காக சரிசெய்யப்பட்ட GDP",
+            "GDP மற்றும் வெளிநாட்டில் ஈட்டப்பட்ட நிகர சொத்து வருமானம்",
+            "NNP மற்றும் வெளிநாட்டில் ஈட்டப்பட்ட நிகர சொத்து வருமானம்"
+        ],
+        "ans": "GDP மற்றும் வெளிநாட்டில் ஈட்டப்பட்ட நிகர சொத்து வருமானம்",
+        "exp": "மொத்த நாட்டு உற்பத்தி (GNP) என்பது மொத்த உள்நாட்டு உற்பத்தி (GDP) மற்றும் வெளிநாட்டிலிருந்து ஈட்டப்பட்ட நிகர வருமானத்தின் கூட்டுத்தொகையாகும்."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "நாட்டு வருமானம் அளவிடுவது",
+        "options": [
+            "பணத்தின் மொத்தமதிப்பு",
+            "உற்பத்தியாளர் பண்டத்தின் மொத்த மதிப்பு",
+            "நுகர்வு பண்டத்தின் மொத்த மதிப்பு",
+            "பண்டங்கள் மற்றும் பணிகளின் மொத்த மதிப்பு"
+        ],
+        "ans": "பண்டங்கள் மற்றும் பணிகளின் மொத்த மதிப்பு",
+        "exp": "ஒரு நாட்டில் ஓராண்டில் உற்பத்தி செய்யப்படும் இறுதிநிலை பண்டங்கள் மற்றும் பணிகளின் மொத்த பண மதிப்பே நாட்டு வருமானம் ஆகும்."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "முதன்மை துறை இதனை உள்ளடக்கியது",
+        "options": [
+            "வேளாண்மை",
+            "தானியங்கிகள்",
+            "வர்த்தகம்",
+            "வங்கி"
+        ],
+        "ans": "வேளாண்மை",
+        "exp": "வேளாண்மை, காடுகள் வளர்ப்பு, மீன்பிடித்தல் மற்றும் சுரங்கத் தொழில் ஆகியவை முதன்மைத் துறையில் (வேளாண் துறை) அடங்கும்."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "_____ முறையில் ஒவ்வொரு இடைநிலை பண்டத்தின் மதிப்பை கூட்டும்போது, இறுதி பண்டத்தின் மதிப்பை கணக்கிடலாம்.",
+        "options": [
+            "செலவு முறை",
+            "மதிப்பு கூட்டு முறை",
+            "வருமான முறை",
+            "நாட்டு வருமானம்"
+        ],
+        "ans": "மதிப்பு கூட்டு முறை",
+        "exp": "மதிப்பு கூட்டு முறையில் (Value Added Approach) உற்பத்தியின் ஒவ்வொரு நிலையிலும் சேர்க்கப்படும் மதிப்பு கூட்டப்பட்டு இறுதிப் பண்டத்தின் மதிப்பு கணக்கிடப்படுகிறது."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "பணிகள் துறையில் நடப்பு விலையில் மொத்த மதிப்பு கூடுதல் 2018-19 ல் _____ லட்சம் கோடி என மதிப்பிடப்பட்டுள்ளது?",
+        "options": [
+            "91.06",
+            "92.26",
+            "80.07",
+            "98.29"
+        ],
+        "ans": "92.26",
+        "exp": "2018-19 ஆம் ஆண்டில் இந்தியாவின் பணிகள் துறையின் மொத்த மதிப்பு கூடுதல் (GVA) நடப்பு விலையில் 92.26 லட்சம் கோடியாக மதிப்பிடப்பட்டுள்ளது."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "வேளாண் பண்டங்களின் உற்பத்தியில் இந்தியா _____ அதிகமாக உற்பத்தியாளர் ஆகும்.",
+        "options": [
+            "1 வது",
+            "3 வது",
+            "4 வது",
+            "2 வது"
+        ],
+        "ans": "2 வது",
+        "exp": "வேளாண் பண்டங்களின் உற்பத்தியில் சீனாவிற்கு அடுத்தபடியாக இந்தியா உலகின் 2-வது பெரிய உற்பத்தியாளராக உள்ளது."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "இந்தியாவில் சராசரி ஆயுட்காலம் _____ ஆண்டுகள் ஆகும்.",
+        "options": [
+            "65",
+            "60",
+            "70",
+            "55"
+        ],
+        "ans": "65",
+        "exp": "பாடநூல் தரவுகளின்படி இந்தியர்களின் சராசரி ஆயுட்காலம் 65 ஆண்டுகள் ஆகும்."
+    },
+    {
+        "lesson": "பாடம் - 1: மொத்த உள்நாட்டு உற்பத்தி மற்றும் அதன் வளர்ச்சி : ஓர் அறிமுகம்",
+        "q": "கீழ்கண்டவற்றுள் எது வர்த்தக கொள்கை?",
+        "options": [
+            "நீர்பாசன கொள்கை",
+            "இறக்குமதி மற்றும் ஏற்றுமதி கொள்கை",
+            "நில சீர்திருத்தக் கொள்கை",
+            "கூலிக் கொள்கை"
+        ],
+        "ans": "இறக்குமதி மற்றும் ஏற்றுமதி கொள்கை",
+        "exp": "ஒரு நாட்டின் இறக்குமதி மற்றும் ஏற்றுமதிகளை ஒழுங்குபடுத்தும் கொள்கையே வர்த்தகக் கொள்கை (Trade Policy) எனப்படும்."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "உலக வர்த்தக அமைப்பின் (WTO) தலைவர் யார்?",
+        "options": [
+            "அமைச்சரவை",
+            "தலைமை இயக்குநர்",
+            "துணை தலைமை இயக்குநர்",
+            "இவற்றில் எதுவுமில்லை"
+        ],
+        "ans": "தலைமை இயக்குநர்",
+        "exp": "உலக வர்த்தக அமைப்பின் (WTO) நிர்வாகத் தலைவராக தலைமை இயக்குநர் (Director General) செயல்படுகிறார்."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "இந்தியாவில் காலனியாதிக்க வருகை",
+        "options": [
+            "போர்ச்சுகீசியர், டச்சு, ஆங்கிலேயர், டேனிஷ், பிரெஞ்சு",
+            "டச்சு, ஆங்கிலேயர், டேனிஷ், பிரெஞ்சு",
+            "போர்ச்சுகீசியர், டேனிஷ், டச்சு, பிரெஞ்சு, ஆங்கிலேயர்கள்",
+            "டேனிஷ், போர்ச்சுகீசியர், பிரெஞ்சு, ஆங்கிலேயர், டச்சு"
+        ],
+        "ans": "போர்ச்சுகீசியர், டச்சு, ஆங்கிலேயர், டேனிஷ், பிரெஞ்சு",
+        "exp": "ஐரோப்பியர்கள் இந்தியாவிற்கு வருகை தந்த சரியான காலவரிசை: போர்ச்சுகீசியர் (1498), டச்சு (1602), ஆங்கிலேயர் (1608), டேனிஷ் (1616), பிரெஞ்சு (1664)."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "காட்- இன் முதல் சுற்று நடைபெற்ற இடம் _____",
+        "options": [
+            "டோக்கியோ",
+            "உருகுவே",
+            "டார்குவே",
+            "ஜெனீவா"
+        ],
+        "ans": "ஜெனீவா",
+        "exp": "1947-ஆம் ஆண்டு காட் (GATT) ஒப்பந்தத்தின் முதல் சுற்று மாநாடு சுவிட்சர்லாந்தின் ஜெனீவா நகரில் நடைபெற்றது."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "இந்தியா எப்போது டங்கல் திட்டத்தில் கையெழுத்திட்டது?",
+        "options": [
+            "1984",
+            "1976",
+            "1950",
+            "1994"
+        ],
+        "ans": "1994",
+        "exp": "ஆர்தர் டங்கல் உருவாக்கிய இறுதி ஒப்பந்த வரைவில் (டங்கல் திட்டம்) இந்தியா 1994-ஆம் ஆண்டு கையெழுத்திட்டது."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "1632இல் ஆங்கிலேயர்களுக்கு \"கோல்டன் ஃபயர்மான்” வழங்கியவர் யார்?",
+        "options": [
+            "ஜஹாங்கீர்",
+            "கோல்கொண்டா சுல்தான்",
+            "அக்பர்",
+            "ஔரங்கசீப்"
+        ],
+        "ans": "கோல்கொண்டா சுல்தான்",
+        "exp": "1632-இல் கோல்கொண்டா சுல்தான் ஆங்கிலேயர்களுக்குத் தங்கள் துறைமுகங்களில் வரியின்றி வணிகம் செய்ய 'கோல்டன் ஃபயர்மான்' (பொன் ஆணை) வழங்கினார்."
+    },
+    {
+        "lesson": "பாடம் - 2: உலகமயமாதல் மற்றும் வர்த்தகம்",
+        "q": "வெளிநாட்டு முதலீட்டுக் கொள்கை (FIP) அறிவித்த ஆண்டு?",
+        "options": [
+            "ஜூன் 1991",
+            "ஜூலை 1991",
+            "ஜூலை -ஆகஸ்ட் 1991",
+            "ஆகஸ்ட் 1991"
+        ],
+        "ans": "ஜூலை -ஆகஸ்ட் 1991",
+        "exp": "புதிய பொருளாதாரக் கொள்கையின் கீழ் வெளிநாட்டு முதலீட்டுக் கொள்கை (FIP) ஜூலை-ஆகஸ்ட் 1991-இல் அறிவிக்கப்பட்டது."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "சேமிப்பு கிடங்கு என்பது உணவுப் பங்கு தானியங்கள் அதாவது கோதுமை மற்றும் அரிசியை _____ நிறுவனம் மூலம் அரசாங்கம் கொள்முதல் செய்கிறது.",
+        "options": [
+            "FCI",
+            "நுகர்வோர் கூட்டுறவு",
+            "ICICI",
+            "IFCI"
+        ],
+        "ans": "FCI",
+        "exp": "இந்திய உணவுக் கழகம் (FCI - Food Corporation of India) விவசாயிகளிடமிருந்து உணவு தானியங்களைக் கொள்முதல் செய்து சேமிக்கிறது."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "எது சரியானது? (i. HYV ii. MSP iii. PDS iv. FCI)",
+        "options": [
+            "i மற்றும் ii சரியானவை",
+            "iii மற்றும் iv சரியானவை",
+            "ii மற்றும் iii சரியானவை",
+            "மேற்கூறிய அனைத்தும் சரி"
+        ],
+        "ans": "மேற்கூறிய அனைத்தும் சரி",
+        "exp": "HYV (அதிக விளைச்சல் தரும் வகைகள்), MSP (குறைந்தபட்ச ஆதரவு விலை), PDS (பொது விநியோக முறை), FCI (இந்திய உணவுக் கழகம்) ஆகிய அனைத்தும் சரியான விரிவாக்கங்களாகும்."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "நீட்டிக்கப்பட்ட உதவி பொதுச் சட்டம் 480 ஐ கொண்டு வந்த நாடு _____",
+        "options": [
+            "அமெரிக்கா",
+            "இந்தியா",
+            "சிங்கப்பூர்",
+            "இங்கிலாந்து"
+        ],
+        "ans": "அமெரிக்கா",
+        "exp": "அமெரிக்கா கொண்டு வந்த பொதுச் சட்டம் 480 (PL 480) திட்டத்தின் கீழ் ஆரம்ப காலத்தில் இந்தியாவிற்கு உணவு தானியங்கள் இறக்குமதி செய்யப்பட்டன."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "_____ இந்தியாவில் தோன்றியதால் உணவு தானிய உற்பத்தியில் தன்னிறைவு பெற வழி வகுத்தது.",
+        "options": [
+            "நீலப் புரட்சி",
+            "வெள்ளைப் புரட்சி",
+            "பசுமைப் புரட்சி",
+            "சாம்பல் புரட்சி"
+        ],
+        "ans": "பசுமைப் புரட்சி",
+        "exp": "1960-களில் அறிமுகப்படுத்தப்பட்ட பசுமைப் புரட்சி அதிக விளைச்சல் தரும் விதைகள் மூலம் இந்தியாவை உணவு உற்பத்தியில் தன்னிறைவு பெறச் செய்தது."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "உலகளாவிய பொதுவழங்கல் முறையை ஏற்றுக் கொண்ட ஒரே மாநிலம் _____",
+        "options": [
+            "கேரளா",
+            "ஆந்திரபிரதேசம்",
+            "தமிழ்நாடு",
+            "கர்நாடகா"
+        ],
+        "ans": "தமிழ்நாடு",
+        "exp": "இலக்கு நிர்ணயிக்கப்பட்ட பொது விநியோக முறைக்குப் பதிலாக 'உலகளாவிய பொது விநியோக முறையை' (Universal PDS) ஏற்றுக்கொண்ட ஒரே மாநிலம் தமிழ்நாடு ஆகும்."
+    },
+    {
+        "lesson": "பாடம் - 3: உணவு பாதுகாப்பு மற்றும் ஊட்டச்சத்து",
+        "q": "_____ என்பது உடல் நலம் மற்றும் வளர்ச்சிக்குத் தேவையான உணவை வழங்கும் அல்லது பெறும் செயல்முறையாகும்.",
+        "options": [
+            "ஆரோக்கியம்",
+            "ஊட்டச்சத்து",
+            "சுகாதாரம்",
+            "பாதுகாப்பு"
+        ],
+        "ans": "ஊட்டச்சத்து",
+        "exp": "உடலின் ஆரோக்கியம் மற்றும் வளர்ச்சிக்குத் தேவையான சத்துள்ள உணவை வழங்கும் செயல்முறை 'ஊட்டச்சத்து' (Nutrition) எனப்படும்."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "இந்தியாவிலுள்ள மூன்று நிலைகளான அரசுகள்",
+        "options": [
+            "மைய, மாநில மற்றும் உள்ளாட்சி",
+            "மைய, மாநில மற்றும் கிராம",
+            "மைய, நகராட்சி மற்றும் பஞ்சாயத்து",
+            "ஏதுமில்லை"
+        ],
+        "ans": "மைய, மாநில மற்றும் உள்ளாட்சி",
+        "exp": "இந்திய அரசியலமைப்பின்படி மைய அரசு, மாநில அரசு மற்றும் உள்ளாட்சி அரசுகள் என மூன்று நிலைகளில் அரசுகள் செயல்படுகின்றன."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "இந்தியாவில் உள்ள வரிகள்",
+        "options": [
+            "நேர்முக வரிகள்",
+            "மறைமுக வரிகள்",
+            "இரண்டும் (அ) மற்றும் (ஆ)",
+            "ஏதுமில்லை"
+        ],
+        "ans": "இரண்டும் (அ) மற்றும் (ஆ)",
+        "exp": "இந்திய வரி விதிப்பு முறையில் நேர்முக வரிகள் (Direct Taxes) மற்றும் மறைமுக வரிகள் (Indirect Taxes) என இரு வகைகள் உள்ளன."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "வளர்ச்சிக் கொள்கையில் அரசாங்கத்தின் பங்கு எது?",
+        "options": [
+            "பாதுகாப்பு",
+            "வெளிநாட்டுக் கொள்கை",
+            "பொருளாதாரத்தை கட்டுப்படுத்தல்",
+            "மேற்கூறிய அனைத்தும்"
+        ],
+        "ans": "மேற்கூறிய அனைத்தும்",
+        "exp": "நாட்டின் பாதுகாப்பு, வெளியுறவுக் கொள்கை மற்றும் பொருளாதாரத்தை ஒழுங்குபடுத்துதல் ஆகிய அனைத்தும் அரசாங்கத்தின் முக்கியப் பணிகளாகும்."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "இந்தியாவில் தனி நபர்களின் மேல் விதிக்கப்படுகின்ற பொதுவான மற்றும் மிக முக்கியமான வரி",
+        "options": [
+            "சேவை வரி",
+            "கலால் வரி",
+            "விற்பனை வரி",
+            "மத்திய விற்பனை வரி"
+        ],
+        "ans": "விற்பனை வரி",
+        "exp": "கொடுக்கப்பட்டுள்ள விருப்பங்களின்படி 'விற்பனை வரி' சரியான விடையாகக் குறிக்கப்பட்டுள்ளது (பொதுவாக தனிநபர் வருமான வரி மிக முக்கியமான நேர்முக வரியாகும்)."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "ஒரு நாடு, ஒரே மாதிரியான வரி என்பதை எந்த வரி உறுதிப்படுத்துகிறது?",
+        "options": [
+            "மதிப்புக் கூட்டு வரி (VAT)",
+            "வருமான வரி",
+            "பண்டங்கள் மற்றும் பணிகள் வரி",
+            "விற்பனை வரி"
+        ],
+        "ans": "பண்டங்கள் மற்றும் பணிகள் வரி",
+        "exp": "2017 ஜூலை 1 முதல் நடைமுறைக்கு வந்த பண்டங்கள் மற்றும் பணிகள் வரி (GST) 'ஒரு நாடு, ஒரே அங்காடி, ஒரே வரி' என்பதை உறுதிப்படுத்துகிறது."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "இந்தியாவில் வருமான வரிச்சட்டம் முதன் முதலில் அறிமுகப்படுத்தப்பட்டது _____ ஆம் ஆண்டு.",
+        "options": [
+            "1860",
+            "1870",
+            "1880",
+            "1850"
+        ],
+        "ans": "1860",
+        "exp": "1857-ஆம் ஆண்டு கலகத்திற்குப் பிறகு ஏற்பட்ட நிதி நெருக்கடியைச் சமாளிக்க சர் ஜேம்ஸ் வில்சன் 1860-இல் வருமான வரியை அறிமுகப்படுத்தினார்."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "சொத்து உரிமையிலிருந்து பெறப்பட்ட நன்மைகளுக்கு _____ வரி விதிக்கப்படுகிறது.",
+        "options": [
+            "வருமான வரி",
+            "சொத்து வரி",
+            "நிறுவன வரி",
+            "கலால் வரி"
+        ],
+        "ans": "சொத்து வரி",
+        "exp": "நிலம், கட்டிடம் போன்ற சொத்துக்களின் உரிமையிலிருந்து பெறப்படும் நன்மைகளுக்கு 'சொத்து வரி' (Wealth Tax / Property Tax) விதிக்கப்படுகிறது."
+    },
+    {
+        "lesson": "பாடம் - 4: அரசாங்கமும் வரிகளும்",
+        "q": "கருப்பு பணத்திற்கான காரணங்கள் என கண்டறியப்பட்ட அடையாளம் எவை?",
+        "options": [
+            "பண்டங்களின் பற்றாக்குறை",
+            "அதிக வரி விகிதம்",
+            "கடத்தல்",
+            "மேற்கூறிய அனைத்தும்"
+        ],
+        "ans": "மேற்கூறிய அனைத்தும்",
+        "exp": "பண்டங்களின் பற்றாக்குறை, அதிக வரி விகிதங்கள், கடத்தல் மற்றும் உரிமம் பெறும் முறை ஆகிய அனைத்தும் கருப்புப் பணம் உருவாகக் காரணங்களாகும்."
+    },
+    {
+        "lesson": "பாடம் - 5: தமிழ்நாட்டில் தொழில்துறை தொகுப்புகள்",
+        "q": "ஆசியாவின் டெட்ராய்ட் என அழைக்கப்படுவது _____",
+        "options": [
+            "தூத்துக்குடி",
+            "கோயம்புத்தூர்",
+            "சென்னை",
+            "மதுரை"
+        ],
+        "ans": "சென்னை",
+        "exp": "வாகனத் தயாரிப்பு மற்றும் உதிரிபாகங்கள் தொழிற்சாலைகள் அதிகம் நிறைந்திருப்பதால் சென்னை 'ஆசியாவின் டெட்ராய்ட்' என அழைக்கப்படுகிறது."
+    },
+    {
+        "lesson": "பாடம் - 5: தமிழ்நாட்டில் தொழில்துறை தொகுப்புகள்",
+        "q": "குழாய்கள் மற்றும் நீரிறைக்கும் இயந்திரம் பெருமளவில் உற்பத்தி செய்யப்படுவது _____",
+        "options": [
+            "சேலம்",
+            "கோயம்புத்தூர்",
+            "சென்னை",
+            "தருமபுரி"
+        ],
+        "ans": "கோயம்புத்தூர்",
+        "exp": "இந்தியாவின் நீரிறைக்கும் இயந்திரங்கள் (Motor Pumps) தேவையில் மூன்றில் இரண்டு பங்கு கோயம்புத்தூரில் உற்பத்தி செய்யப்படுகிறது."
+    },
+    {
+        "lesson": "பாடம் - 5: தமிழ்நாட்டில் தொழில்துறை தொகுப்புகள்",
+        "q": "_____ என்பது ஒரு நாட்டின் வளர்ச்சியில் முக்கிய அம்சமாகும்.",
+        "options": [
+            "வேளாண்மை",
+            "தொழில்",
+            "இரயில்வே",
+            "மேற்கண்ட எதுவுமில்லை"
+        ],
+        "ans": "இரயில்வே",
+        "exp": "பாடநூல் வினாத்தொகுப்பின்படி 'இரயில்வே' சரியான விடையாகக் குறிக்கப்பட்டுள்ளது (தொழில்மயமாதலும் நாட்டின் வளர்ச்சிக்கு முக்கியமானதாகும்)."
+    },
+    {
+        "lesson": "பாடம் - 5: தமிழ்நாட்டில் தொழில்துறை தொகுப்புகள்",
+        "q": "திருப்பூர் _____ தொழிலுக்குப் பெயர்பெற்றது.",
+        "options": [
+            "தோல் பதனிடுதல்",
+            "பூட்டு தயாரித்தல்",
+            "பின்னலாடை தயாரித்தல்",
+            "வேளாண் பதப்படுத்துதல்"
+        ],
+        "ans": "பின்னலாடை தயாரித்தல்",
+        "exp": "திருப்பூர் பருத்தி பின்னலாடைகள் தயாரிப்பு மற்றும் ஏற்றுமதிக்கு உலகப் புகழ்பெற்ற நகரமாகும்."
+    },
+    {
+        "lesson": "பாடம் - 5: தமிழ்நாட்டில் தொழில்துறை தொகுப்புகள்",
+        "q": "_____ இல் ஒரு வெற்றிகரமான தொழில்துறை தொகுப்பு முற்றிலும் தமிழ்நாட்டால் உருவாக்கப்பட்டது.",
+        "options": [
+            "ஓசூர்",
+            "திண்டுக்கல்",
+            "கோவில்பட்டி",
+            "திருநெல்வேலி"
+        ],
+        "ans": "ஓசூர்",
+        "exp": "கிருஷ்ணகிரி மாவட்டத்தில் உள்ள ஓசூரில் தமிழ்நாடு அரசால் வெற்றிகரமான தொழில்துறை தொகுப்பு உருவாக்கப்பட்டுள்ளது."
+    }
+];
+
+let selectedCount = 20;
+let activeQuestions = [];
+let currentIndex = 0;
+let userAnswers = [];
+const tamilLetters = ["அ", "ஆ", "இ", "ஈ"];
+
+function selectCount(num, btn) {
+    selectedCount = num;
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function shuffleArray(arr) {
+    let copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function prepareQuestions(count) {
+    let shuffledPool = shuffleArray(allQuestions).slice(0, count);
+    return shuffledPool.map(item => ({
+        lesson: item.lesson,
+        q: item.q,
+        options: shuffleArray(item.options),
+        ans: item.ans,
+        exp: item.exp
+    }));
+}
+
+function startQuiz() {
+    activeQuestions = prepareQuestions(selectedCount);
+    userAnswers = new Array(activeQuestions.length).fill(null);
+    currentIndex = 0;
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'grid';
+
+    document.getElementById('total-q').innerText = activeQuestions.length;
+    updateScore();
+    buildPalette();
+    renderQuestion();
+}
+
+function shuffleCurrentQuiz() {
+    if (!confirm("வினாக்களையும் விருப்பங்களையும் (Options) புதிதாக மாற்றி அமைக்கவா? (தற்போதைய பதில்கள் அழிக்கப்படும்)")) return;
+    startQuiz();
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    activeQuestions.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-btn';
+        btn.innerText = idx + 1;
+        btn.onclick = () => {
+            currentIndex = idx;
+            renderQuestion();
+        };
+        grid.appendChild(btn);
+    });
+}
+
+function updatePalette() {
+    const btns = document.querySelectorAll('.p-btn');
+    btns.forEach((btn, idx) => {
+        btn.className = 'p-btn';
+        if (idx === currentIndex) btn.classList.add('current');
+        if (userAnswers[idx]) {
+            btn.classList.add(userAnswers[idx].isCorrect ? 'ans-correct' : 'ans-wrong');
+        }
+    });
+}
+
+function renderQuestion() {
+    const qObj = activeQuestions[currentIndex];
+    document.getElementById('lesson-title').innerText = qObj.lesson;
+    document.getElementById('question-text').innerText = `${currentIndex + 1}. ${qObj.q}`;
+
+    const optContainer = document.getElementById('options-container');
+    optContainer.innerHTML = '';
+
+    const expBox = document.getElementById('explanation-box');
+    expBox.style.display = 'none';
+    expBox.className = 'explanation-box';
+
+    const answered = userAnswers[currentIndex];
+
+    qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-prefix">${tamilLetters[idx]}</span> <span>${optText}</span>`;
+
+        if (answered) {
+            btn.disabled = true;
+            if (optText === qObj.ans) {
+                btn.classList.add('correct');
+            } else if (optText === answered.selected && !answered.isCorrect) {
+                btn.classList.add('wrong');
+            }
+        } else {
+            btn.onclick = () => handleAnswer(optText);
+        }
+        optContainer.appendChild(btn);
+    });
+
+    if (answered) {
+        showExplanation(answered.isCorrect, qObj);
+    }
+
+    document.getElementById('prev-btn').disabled = currentIndex === 0;
+    document.getElementById('next-btn').disabled = currentIndex === activeQuestions.length - 1;
+    updatePalette();
+}
+
+function handleAnswer(selectedOption) {
+    const qObj = activeQuestions[currentIndex];
+    const isCorrect = (selectedOption === qObj.ans);
+
+    userAnswers[currentIndex] = {
+        selected: selectedOption,
+        isCorrect: isCorrect
+    };
+
+    if (isCorrect) {
+        playApplauseAndCheers();
+        launchConfetti();
+    }
+
+    updateScore();
+    renderQuestion();
+}
+
+function showExplanation(isCorrect, qObj) {
+    const expBox = document.getElementById('explanation-box');
+    expBox.style.display = 'block';
+    if (isCorrect) {
+        expBox.classList.add('success-msg');
+        expBox.innerHTML = `<strong>👏 மிகச் சிறப்பு! சரியான விடை.</strong><br>${qObj.exp}`;
+    } else {
+        expBox.innerHTML = `<strong style="color:#dc2626;">❌ தவறான விடை!</strong><br>
+        <strong>✔ சரியான விடை:</strong> <span style="color:#15803d; font-weight:bold;">${qObj.ans}</span><br>
+        <strong>💡 விளக்கம்:</strong> ${qObj.exp}`;
+    }
+}
+
+function changeQuestion(step) {
+    const nextIdx = currentIndex + step;
+    if (nextIdx >= 0 && nextIdx < activeQuestions.length) {
+        currentIndex = nextIdx;
+        renderQuestion();
+    }
+}
+
+function updateScore() {
+    const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+    document.getElementById('live-score').innerText = correctCount;
+}
+
+function finishQuiz() {
+    const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+    const total = activeQuestions.length;
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('final-score-text').innerText = `${correctCount} / ${total}`;
+
+    const pct = (correctCount / total) * 100;
+    let msg = "";
+    if (pct >= 80) {
+        msg = "🌟 அற்புதம்! நீங்கள் பொருளியல் பாடத்தில் மிகச் சிறந்து விளங்குகிறீர்கள்!";
+        playApplauseAndCheers();
+        launchConfetti();
+    } else if (pct >= 50) {
+        msg = "👍 நன்று! இன்னும் சற்று பயிற்சி செய்தால் முழு மதிப்பெண் பெறலாம்.";
+    } else {
+        msg = "📚 தொடர்ந்து பயிற்சி செய்யுங்கள்! நிச்சயம் வெற்றி பெறுவீர்கள்.";
+    }
+    document.getElementById('result-feedback').innerText = msg;
+}
+
+function restartSame() {
+    startQuiz();
+}
+
+function backToHome() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'block';
+}
+
+function playApplauseAndCheers() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const duration = 1.6;
+
+        for (let i = 0; i < 18; i++) {
+            const startTime = ctx.currentTime + (i * 0.07) + (Math.random() * 0.03);
+            const bufferSize = ctx.sampleRate * 0.08;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < bufferSize; j++) {
+                data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.015));
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000 + Math.random() * 800;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.35, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(startTime);
+        }
+
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.1);
+            osc.stop(ctx.currentTime + duration);
+        });
+    } catch (e) {}
+}
+
+function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+    let pieces = [];
+    for (let i = 0; i < 110; i++) {
+        pieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            w: Math.random() * 10 + 6,
+            h: Math.random() * 6 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vy: Math.random() * 4 + 3,
+            vx: Math.random() * 4 - 2,
+            angle: Math.random() * 360,
+            spin: Math.random() * 10 - 5
+        });
+    }
+
+    let frame = 0;
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.angle += p.spin;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.angle * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+        });
+        frame++;
+        if (frame < 120) {
+            requestAnimationFrame(animate);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+    animate();
+}
+</script>
+
+</body>
+</html>
